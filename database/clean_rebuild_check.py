@@ -1,106 +1,121 @@
-"""P4 check: rebuild the schema in a clean environment and prove it is consistent.
+"""Check the P4 SQLite freeze with a clean rebuild and two repeat migrations.
 
-Run from the repository root:
-
-    python database/clean_rebuild_check.py
-
-It creates a throwaway directory, builds a database from database/schema.sql only,
-re-applies the migration twice to prove it is idempotent, and runs the twelve
-integrity checks. Exit code 0 means the schema is frozen and reproducible.
+Run from the repository root with python database/clean_rebuild_check.py.
 """
 
 from __future__ import annotations
 
-import json
-import shutil
+import re
 import sqlite3
 import subprocess
 import sys
 import tempfile
+from contextlib import closing
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
 DB_MANAGER = Path(__file__).resolve().with_name("db_manager.py")
-SCHEMA = Path(__file__).resolve().with_name("schema.sql")
 
-EXPECTED_TABLES = {"users", "hubs", "items", "shipments", "shipment_items", "tracking_events"}
-EXPECTED_INDEXES = {
-    "idx_shipment_items_item_id",
-    "idx_shipments_current_hub_id",
-    "idx_shipments_sender_time",
-    "idx_shipments_status_created_at",
-    "idx_tracking_events_hub_time",
-    "idx_tracking_events_lookup",
-    "idx_tracking_events_status_time",
+# The published v1.2 inventory is the reference for this freeze check.
+SEED_COUNTS = {
+    "users": 3,
+    "hubs": 3,
+    "items": 3,
+    "shipments": 1,
+    "shipment_items": 2,
+    "tracking_events": 2,
 }
-SCHEMA_VERSION = 2
+EXPECTED_OBJECTS = {
+    "table": set(SEED_COUNTS),
+    "index": {
+        "idx_shipment_items_item_id",
+        "idx_shipments_current_hub_id",
+        "idx_shipments_sender_time",
+        "idx_shipments_status_created_at",
+        "idx_tracking_events_hub_time",
+        "idx_tracking_events_lookup",
+        "idx_tracking_events_status_time",
+    },
+    "trigger": {"trg_shipment_items_price"},
+    "view": {"v_shipment_order_summary"},
+}
 
 
-def run(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, str(DB_MANAGER), *args],
-        cwd=str(ROOT),
-        capture_output=True,
-        text=True,
+def run(action: str, db: Path) -> str:
+    result = subprocess.run(
+        [sys.executable, str(DB_MANAGER), action, "--db", str(db)],
+        capture_output=True, text=True,
     )
+    if result.returncode:
+        detail = (result.stdout + result.stderr).strip()
+        raise ValueError(f"{action} exited with {result.returncode}\n{detail}")
+    return result.stdout
 
 
-def report(step: str, ok: bool, detail: str = "") -> bool:
-    print(f"{'PASS' if ok else 'FAIL'}  {step:<48}{detail}")
-    return ok
+def check_equal(label: str, actual: object, expected: object) -> None:
+    if actual != expected:
+        raise ValueError(f"{label}\n  expected {expected!r}\n  observed {actual!r}")
+    print(f"PASS  {label}")
+
+
+def check_fresh_schema(db: Path) -> None:
+    with closing(sqlite3.connect(db)) as conn:
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+        check_equal("schema version is 2", version, 2)
+        for kind, expected in EXPECTED_OBJECTS.items():
+            rows = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = ? AND name NOT GLOB 'sqlite_*'", (kind,)
+            )
+            names = sorted(row[0] for row in rows)
+            check_equal(f"frozen {kind} inventory ({len(expected)})", names, sorted(expected))
+
+        counts = {
+            table: conn.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
+            for table in SEED_COUNTS
+        }
+        check_equal("seed row counts match all six tables", counts, SEED_COUNTS)
+        stock = conn.execute("SELECT stock_quantity FROM items WHERE sku = 'TECH-WM-001'").fetchone()
+        check_equal("TECH-WM-001 starts with 120 units", stock, (120,))
+
+
+def snapshot(db: Path) -> tuple[int, list[str]]:
+    with closing(sqlite3.connect(db)) as conn:
+        # iterdump includes rows, DDL and AUTOINCREMENT sequences. Recreating
+        # a view or trigger can reorder its statements without changing them.
+        return conn.execute("PRAGMA user_version").fetchone()[0], sorted(conn.iterdump())
+
+
+def check_rebuild(db: Path) -> None:
+    run("rebuild", db)
+    print("PASS  rebuild from schema.sql in an empty directory")
+    check_fresh_schema(db)
+
+    fresh = snapshot(db)
+    for attempt in (1, 2):
+        run("migrate", db)
+        if snapshot(db) != fresh:
+            raise ValueError(f"migration {attempt} changed the schema, rows or user_version")
+    print("PASS  both migrations preserved the schema, rows and user_version")
+
+    results = []
+    for line in run("verify", db).splitlines():
+        fields = line.split()
+        if fields and re.fullmatch(r"C[0-9]+", fields[0]):
+            results.append((fields[0], fields[-1]))
+    expected = [(f"C{number}", "PASS") for number in range(1, 13)]
+    check_equal("all twelve integrity checks passed (C1-C12)", sorted(results), sorted(expected))
 
 
 def main() -> int:
-    tmp = Path(tempfile.mkdtemp(prefix="lms-clean-"))
-    db = tmp / "lms.db"
-    ok = True
     try:
-        result = run("rebuild", "--db", str(db), "--force")
-        ok &= report("rebuild from schema.sql only", result.returncode == 0,
-                     "fresh database created" if result.returncode == 0 else result.stderr[-160:])
+        with tempfile.TemporaryDirectory(prefix="lms-clean-") as folder:
+            check_rebuild(Path(folder) / "lms.db")
+    except (OSError, sqlite3.Error, ValueError) as error:
+        print(f"FAIL  {error}")
+        print("RESULT: FAIL")
+        return 1
 
-        verify = run("verify", "--db", str(db))
-        checks = [line for line in verify.stdout.splitlines() if line[:2] in {"C1", "C2", "C3", "C4",
-                                                                             "C5", "C6", "C7", "C8",
-                                                                             "C9", "C10", "C11", "C12"}]
-        ok &= report("twelve integrity checks", verify.returncode == 0,
-                     f"{len(checks)}/12 reported")
-
-        first = run("migrate", "--db", str(db))
-        second = run("migrate", "--db", str(db))
-        ok &= report("migrate is idempotent", first.returncode == 0 and second.returncode == 0,
-                     "second run changed nothing")
-
-        with sqlite3.connect(db) as conn:
-            version = conn.execute("PRAGMA user_version").fetchone()[0]
-            tables = {row[0] for row in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")}
-            indexes = {row[0] for row in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type = 'index' AND name NOT LIKE 'sqlite_%'")}
-            guards = conn.execute(
-                "SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger'").fetchone()[0]
-            stock_row = conn.execute("SELECT stock_quantity FROM items ORDER BY item_id LIMIT 1").fetchone()
-
-        ok &= report("schema version is 2", version == SCHEMA_VERSION, f"user_version={version}")
-        ok &= report("six tables present", EXPECTED_TABLES <= tables, f"{len(tables)} tables")
-        ok &= report("seven indexes present", EXPECTED_INDEXES <= indexes,
-                     f"{len(indexes)} indexes")
-        ok &= report("price-snapshot trigger installed", guards >= 1, f"{guards} trigger(s)")
-        ok &= report("seed data loaded", stock_row is not None,
-                     f"first item stock={stock_row[0] if stock_row else 'n/a'}")
-
-        schema_statements = SCHEMA.read_text(encoding="utf-8").count(";")
-        print()
-        print(f"schema.sql statements: {schema_statements}")
-        print(f"verified database: {db}")
-        print(json.dumps({"ok": bool(ok), "user_version": version,
-                          "tables": sorted(tables), "indexes": sorted(indexes)}, indent=2))
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-    print()
-    print("RESULT:", "PASS - schema is frozen and rebuilds cleanly" if ok else "FAIL - see above")
-    return 0 if ok else 1
+    print("RESULT: PASS - schema is frozen and rebuilds cleanly")
+    return 0
 
 
 if __name__ == "__main__":
