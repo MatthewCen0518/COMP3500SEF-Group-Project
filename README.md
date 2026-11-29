@@ -41,6 +41,9 @@ materials can be reviewed and then merged into `main`.
 
 - [Final presentation](#final-presentation): links to the recorded presentation
   video and the final slide deck.
+- [Operation guide](#operation-guide): how to run the project locally —
+  requirements, one-command Windows startup, manual frontend/backend startup,
+  Docker, demo accounts, tests and database checks.
 - [Contributing guide](CONTRIBUTING.md): task setup, local development, browser
   editing and the branch/PR workflow.
 - [Team Code of Conduct](CODE_OF_CONDUCT.md): proposed responsibilities,
@@ -119,7 +122,25 @@ see [Documentation](#documentation) and the linked guides for full detail.
 
 > ℹ️ The tree above lists `test_backend.py` and `test_example.py` directly beneath `tests/`; both files live at the paths shown in the table.
 
-## Run the examples locally
+## Operation Guide
+
+This is the single place for **how to run the group project**. It pulls together
+the requirements, startup options, demo sign-in accounts, test commands and
+database checks that were previously spread across several documents. Once the
+app is running, see the [User Manual](USER_MANUAL.md) for a walkthrough of the
+screens (sign in, inventory, orders, waybills and shipment statuses).
+
+| I want to… | Go to |
+| :--- | :--- |
+| Check what needs installing | [Requirements](#requirements) |
+| Start everything on Windows in one command | [One-command Windows startup](#one-command-windows-startup) |
+| Start frontend and backend separately | [Frontend](#frontend) and [Backend](#backend) |
+| Run the backend in Docker | [Backend in Docker](#backend-in-docker) |
+| Sign in with a demo account | [Demo accounts](#demo-accounts) |
+| Run the test suites | [Tests](#tests) |
+| Inspect, migrate or back up the database | [Optional database check](#optional-database-check) and the [Database guide](database/README.md) |
+
+### Requirements
 
 Use a browser, Python 3 and Node.js 22.12 or later. The backend and Python tests
 use only the Python standard library; no Python package installation is needed.
@@ -233,6 +254,25 @@ docker run --rm -p 127.0.0.1:8000:8000 logistics-system:local
 The image sets `LMS_HOST=0.0.0.0` so the server accepts requests forwarded to
 the container. The published port is accessible locally at the API URLs above.
 Stop the container with **Ctrl+C**.
+
+### Demo accounts
+
+Open http://localhost:3000 and sign in with the built-in demo account:
+
+| Username | Password | Role |
+| :--- | :--- | :--- |
+| `demo` | `demo123` | admin |
+
+The backend adds this account on first start if it is missing. Other seed rows
+(`admin_alan`, `customer_alice`, `courier_chan`) have placeholder password hashes
+and are **not** sign-in credentials. Registration, password reset and role-based
+pages are not implemented in this MVP.
+
+For a local demo with named accounts, set `LMS_NAMED_DEMO_ACCOUNTS=1` before
+startup. This uses a dedicated `backend/lms.db.demo` database bound to
+`127.0.0.1`; see the [database guide](database/README.md#demo-accounts) for the
+full account list and Windows/macOS commands. Bearer tokens are process-local,
+so sign in again after a backend restart — saved data is not lost.
 
 ### Tests
 
