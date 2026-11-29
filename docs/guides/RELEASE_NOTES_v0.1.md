@@ -25,9 +25,9 @@ This release is prepared for internal team testing and review.
 
 The automated build and test workflow passed for `0093de1`. [CI results for the release commit](https://github.com/xulanxin30-tech/COMP3500SEF-Group-Project/actions/runs/43577381536)
 
-1. Start the source snapshot above with Python 3 and Node.js 22.12 or later. Set `LMS_DB_PATH` to a new SQLite file in an existing directory so the stock checks start from the seed data. On Windows, run `.\start.ps1` from the repository root. [Setup on Windows, macOS and Linux](README.md#run-the-examples-locally)
+1. Start the source snapshot above with Python 3 and Node.js 22.12 or later. Set `LMS_DB_PATH` to a new SQLite file in an existing directory so the stock checks start from the seed data. On Windows, run `.\start.ps1` from the repository root. [Setup on Windows, macOS and Linux](../../README.md#operation-guide)
 2. Sign in with the local demo account (`demo` / `demo123`). In Waybills, create a waybill for two units of `TECH-WM-001`. Check that it appears in Orders and that Inventory falls from 120 to 118. Mark the shipment as in transit and check that stock stays at 118.
-3. Record the tested commit, steps, expected and actual results when reporting feedback. [QA test cases and evidence fields](docs/ui/docs/test/test-cases.md)
+3. Record the tested commit, steps, expected and actual results when reporting feedback. [QA test cases and evidence fields](../ui/docs/test/test-cases.md)
 
 ## Notes
 

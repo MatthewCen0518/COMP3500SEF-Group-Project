@@ -2,8 +2,8 @@
 
 This is the team's central record for responsibilities, provisional milestones
 and working notes. See the [README](../README.md) for the implementation status,
-[Contributing](../CONTRIBUTING.md) for the development process and the
-[draft Code of Conduct](../CODE_OF_CONDUCT.md) for the proposed team agreement.
+[Contributing](guides/CONTRIBUTING.md) for the development process and the
+[draft Code of Conduct](guides/CODE_OF_CONDUCT.md) for the proposed team agreement.
 
 ## Member responsibilities
 

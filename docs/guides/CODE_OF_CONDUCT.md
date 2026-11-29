@@ -10,7 +10,7 @@ support reliable collaboration and fair recognition of contributions.
 
 Each member should review and confirm the agreement before it is adopted. Record
 the actual confirmations, unresolved concerns and agreed effective date using
-the decision template in the [project record](docs/PROJECT.md). Update this
+the decision template in the [project record](../PROJECT.md). Update this
 document's status through a PR once the team has agreed. This draft records no
 signatures or member agreement. Later amendments should follow the same process.
 
@@ -28,7 +28,7 @@ signatures or member agreement. Later amendments should follow the same process.
 
 ## Responsibilities and delivery
 
-- Use the responsibilities in the [project record](docs/PROJECT.md) for ownership
+- Use the responsibilities in the [project record](../PROJECT.md) for ownership
   and coordination. Discuss changes affecting another module with its owner.
 - Agree on a task's owner, expected result, acceptance checks, deadline and next
   update. Make commitments that reflect actual availability and dependencies.

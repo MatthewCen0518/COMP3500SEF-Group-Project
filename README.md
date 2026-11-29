@@ -44,13 +44,18 @@ materials can be reviewed and then merged into `main`.
 - [Operation guide](#operation-guide): how to run the project locally —
   requirements, one-command Windows startup, manual frontend/backend startup,
   Docker, demo accounts, tests and database checks.
-- [Contributing guide](CONTRIBUTING.md): task setup, local development, browser
-  editing and the branch/PR workflow.
-- [Team Code of Conduct](CODE_OF_CONDUCT.md): proposed responsibilities,
+- [User manual](docs/guides/USER_MANUAL.md): how to use the running app — sign in,
+  inventory, orders, waybills, shipment statuses and troubleshooting.
+- [Contributing guide](docs/guides/CONTRIBUTING.md): task setup, local development,
+  browser editing and the branch/PR workflow.
+- [Team Code of Conduct](docs/guides/CODE_OF_CONDUCT.md): proposed responsibilities,
   communication, academic integrity and concern handling; awaiting team agreement.
 - [Project record](docs/PROJECT.md): member responsibilities, provisional
   milestones and task, progress and decision templates.
-- [Former code-template document](CODE.md): navigation retained for older links.
+- [Internal release v0.1](docs/guides/RELEASE_NOTES_v0.1.md): the tagged v0.1
+  snapshot and its repeatable test procedure.
+- [Former code-template document](docs/guides/CODE.md): navigation retained for
+  older links.
 - [Database guide](database/README.md): v1.1 migration, backup, restore and integrity checks.
 - [P2 mockup plan](docs/ui/p2-mockups.md): current screen scope, proposed designs
   and usability/handover checklists; design assets and reviews are pending.
@@ -70,11 +75,18 @@ materials can be reviewed and then merged into `main`.
 ├── .gitignore
 ├── Dockerfile 🐳
 ├── README.md 📄
-├── CONTRIBUTING.md 🤝
-├── CODE_OF_CONDUCT.md 📜
-├── CODE.md 💻
 ├── docs/ 📚
-│   └── PROJECT.md 📝
+│   ├── PROJECT.md 📝
+│   ├── USER_STORIES.md 📋
+│   ├── WIREFRAMES.md 🖼️
+│   ├── openapi.yaml 🔌
+│   ├── ui/ 🎨
+│   └── guides/ 📖
+│       ├── USER_MANUAL.md 📘
+│       ├── CODE_OF_CONDUCT.md 📜
+│       ├── CONTRIBUTING.md 🤝
+│       ├── RELEASE_NOTES_v0.1.md 🏷️
+│       └── CODE.md 💻
 ├── frontend/ 🎨
 │   ├── src/ ⚛️
 │   ├── tests/ 🧪
@@ -103,11 +115,18 @@ see [Documentation](#documentation) and the linked guides for full detail.
 | `.gitignore` | [View](.gitignore) | File | Root-level ignore rules for generated files, installed dependencies and local databases. |
 | `Dockerfile` | [View](Dockerfile) | File | Builds the backend from `python:3.12-slim`, exposes port 8000 and runs `backend/server.py` with `LMS_HOST=0.0.0.0`. |
 | `README.md` | [View](README.md) | File | This document: project overview, current status, documentation index, repository layout and local run instructions. |
-| `CONTRIBUTING.md` | [View](CONTRIBUTING.md) | File | Task setup, local development, browser editing and the branch / PR review workflow. |
-| `CODE_OF_CONDUCT.md` | [View](CODE_OF_CONDUCT.md) | File | Proposed team responsibilities, communication rules, academic integrity and concern handling; awaiting team agreement. |
-| `CODE.md` | [View](CODE.md) | File | Former code-template document, retained so older links keep working. |
-| `docs/` | [Browse](https://github.com/xulanxin30-tech/COMP3500SEF-Group-Project/tree/main/docs) | Folder | Requirements, design and planning documents: user stories, wireframes, ER diagram, OpenAPI spec, project record and UI plans. |
+| `docs/` | [Browse](https://github.com/xulanxin30-tech/COMP3500SEF-Group-Project/tree/main/docs) | Folder | Requirements, design and planning documents: user stories, wireframes, ER diagram, OpenAPI spec, project record, UI plans and team guides. |
 | `docs/PROJECT.md` | [View](docs/PROJECT.md) | File | Project record: member responsibilities, provisional milestones and task / progress / decision templates. |
+| `docs/USER_STORIES.md` | [View](docs/USER_STORIES.md) | File | User stories describing the intended system behaviour. |
+| `docs/WIREFRAMES.md` | [View](docs/WIREFRAMES.md) | File | Screen wireframes and layout notes. |
+| `docs/openapi.yaml` | [View](docs/openapi.yaml) | File | HTTP API contract for the backend endpoints. |
+| `docs/ui/` | [Browse](https://github.com/xulanxin30-tech/COMP3500SEF-Group-Project/tree/main/docs/ui) | Folder | UI mockups, test cases, regression reports and screenshot evidence. |
+| `docs/guides/` | [Browse](https://github.com/xulanxin30-tech/COMP3500SEF-Group-Project/tree/main/docs/guides) | Folder | Team and product guides moved here from the repository root; see the individual files below. |
+| `docs/guides/USER_MANUAL.md` | [View](docs/guides/USER_MANUAL.md) | File | End-user walkthrough of the running app, formerly `USER_MANUAL.md` at the root. |
+| `docs/guides/CODE_OF_CONDUCT.md` | [View](docs/guides/CODE_OF_CONDUCT.md) | File | Proposed team responsibilities and conduct, formerly `CODE_OF_CONDUCT.md` at the root. |
+| `docs/guides/CONTRIBUTING.md` | [View](docs/guides/CONTRIBUTING.md) | File | Task setup and PR workflow, formerly `CONTRIBUTING.md` at the root. |
+| `docs/guides/RELEASE_NOTES_v0.1.md` | [View](docs/guides/RELEASE_NOTES_v0.1.md) | File | Internal v0.1 release notes, formerly `RELEASE_NOTES_v0.1.md` at the root. |
+| `docs/guides/CODE.md` | [View](docs/guides/CODE.md) | File | Former code-template navigation, formerly `CODE.md` at the root. |
 | `frontend/` | [Browse](https://github.com/xulanxin30-tech/COMP3500SEF-Group-Project/tree/main/frontend) | Folder | React + TypeScript + Vite client application, with its own README and lockfile. |
 | `frontend/src/` | [Browse](https://github.com/xulanxin30-tech/COMP3500SEF-Group-Project/tree/main/frontend/src) | Folder | Application source: pages, components, API layer, hooks, stores and type definitions. |
 | `frontend/tests/` | [Browse](https://github.com/xulanxin30-tech/COMP3500SEF-Group-Project/tree/main/frontend/tests) | Folder | TypeScript suites covering API workflows and UI regression (`*.test.ts`). |
@@ -127,7 +146,7 @@ see [Documentation](#documentation) and the linked guides for full detail.
 This is the single place for **how to run the group project**. It pulls together
 the requirements, startup options, demo sign-in accounts, test commands and
 database checks that were previously spread across several documents. Once the
-app is running, see the [User Manual](USER_MANUAL.md) for a walkthrough of the
+app is running, see the [User Manual](docs/guides/USER_MANUAL.md) for a walkthrough of the
 screens (sign in, inventory, orders, waybills and shipment statuses).
 
 | I want to… | Go to |
@@ -336,7 +355,7 @@ PostgreSQL execution has not been verified; CI and the backend use SQLite.
 
 Use a short-lived task branch from an up-to-date `main`, then open a pull request
 back to `main`. Every PR needs review and approval from at least one other team
-member. Follow the [contributing guide](CONTRIBUTING.md) for the complete process.
+member. Follow the [contributing guide](docs/guides/CONTRIBUTING.md) for the complete process.
 
 Keep responsibilities and scheduling information in the [project record](docs/PROJECT.md).
 Its dates, presentation duration and Logbook expectations are provisional until

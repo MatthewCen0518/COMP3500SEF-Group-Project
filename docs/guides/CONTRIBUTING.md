@@ -4,8 +4,8 @@ This guide describes the working process for the COMP3500SEF team, including
 small documentation changes. Use English for project documents, commit messages
 and PR descriptions. Keep explanations clear enough for another member to follow.
 
-Read the [README](README.md) for the current implementation and commands, the
-[project record](docs/PROJECT.md) for responsibilities and templates, and the
+Read the [README](../../README.md) for the current implementation and commands, the
+[project record](../PROJECT.md) for responsibilities and templates, and the
 [draft Code of Conduct](CODE_OF_CONDUCT.md) for the proposed team agreement.
 
 ## 1. Agree on a task
@@ -77,7 +77,7 @@ continuing; do not discard commits or force-push to make the error disappear.
 ## 4. Make and check the change
 
 Edit the source or document files directly. Keep each PR focused on one task.
-Run the relevant [README checks](README.md#run-the-examples-locally) and record
+Run the relevant [README checks](../../README.md#operation-guide) and record
 the commands, results and limitations. For a documentation-only change, check
 rendering, links and changed instructions; business tests are needed only if
 the change affects them. The existing example tests do not establish business
@@ -101,7 +101,7 @@ the staged files contain no passwords, access tokens or private personal data.
 ## 5. Open, review and merge a PR
 
 Open a pull request with the team repository's `main` as the base and your task
-branch as the comparison. Fill in the [PR template](.github/pull_request_template.md):
+branch as the comparison. Fill in the [PR template](../../.github/pull_request_template.md):
 linked task, change and reason, checks with actual results, documentation impact
 and requested reviewers. Request review from at least one other team member;
 include the relevant module owners when their work is affected.
